@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: BrewersBackend
+  datasource:
+    url: jdbc:postgresql://aws-0-eu-west-3.pooler.supabase.com:6543/postgres
+    username: postgres.eksulzzuzzjihlifqdif
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://eksulzzuzzjihlifqdif.supabase.co/auth/v1
+
+server:
+  port: ${SERVER_PORT:8081}
