@@ -1,32 +1,70 @@
 # Brewers-Backend
 
-## Minimal Supabase Auth Setup
+## Überblick
 
-Dieses Backend erwartet für `/beers/**` ein Supabase Access Token im Header:
+Spring-Boot-Backend mit:
 
-`Authorization: Bearer <access_token>`
+- Spring Web
+- Spring Validation
+- Spring Data JPA
+- Spring Security + OAuth2 Resource Server
+- PostgreSQL
 
-Die mobile App authentifiziert sich direkt bei Supabase Auth:
+## Sicherheit und Auth
 
-1. `signUpNewUser` (E-Mail + Passwort)
-2. `signInWithEmail` (E-Mail + Passwort)
-3. Access Token an dieses Backend senden
+- Endpunkte unter `/beers/**` sind authentifiziert.
+- JWT-Validierung erfolgt über `spring.security.oauth2.resourceserver.jwt.issuer-uri`.
+- Aktuell ist der Issuer in `application.yml` auf Supabase gesetzt.
+- Der User-Kontext wird aus JWT `sub` gelesen und als `ownerId` für Datenzugriffe verwendet.
 
-Das Backend validiert das JWT über Supabase Issuer/JWKS und verwendet `sub` als User-ID.  
-Alle Beer-Operationen sind auf Datensätze mit passender `ownerId` begrenzt.
+## API-Endpunkte
 
-## Environment
+Basispfad: `/beers`
 
-- `SUPABASE_ISSUER` (z. B. `https://<project-ref>.supabase.co/auth/v1`)
+- `GET /beers` (optional: `q` Query-Parameter)
+- `POST /beers`
+- `PUT /beers`
+- `DELETE /beers/{id}`
 
-## Datenbank-Hinweis (beers.owner_id)
+Bei nicht gefundenen Datensätzen liefert das Backend `404` mit `errorCode = BEER_NOT_FOUND`.
 
-Für User-Scoping braucht die Tabelle `beers` eine `owner_id` Spalte:
+## Datenmodell (Beer)
+
+`BeerEntity` enthält aktuell:
+
+- `id: Long`
+- `ownerId: String`
+- `name: String`
+- `type: String`
+- `rating: Int`
+- `createdAt: Instant`
+
+## Konfiguration
+
+In `application.yml`:
+
+- `spring.datasource.url`: PostgreSQL-URL (Supabase-Host)
+- `spring.datasource.username`: gesetzt
+- `spring.datasource.password`: `${DB_PASSWORD}`
+- `server.port`: `${SERVER_PORT:8081}`
+
+Profile:
+
+- `application-dev.yml`: `spring.jpa.hibernate.ddl-auto=update`
+- `application-prod.yml`: `spring.jpa.hibernate.ddl-auto=validate`
+
+## Lokal starten
+
+```bash
+cd backend
+./gradlew bootRun
+```
+
+## Datenbank-Hinweis für bestehende Tabellen
+
+Da das Backend nach `ownerId` filtert, muss die Spalte in `beers` vorhanden sein.
 
 ```sql
 ALTER TABLE beers ADD COLUMN IF NOT EXISTS owner_id TEXT;
 CREATE INDEX IF NOT EXISTS idx_beers_owner_id ON beers(owner_id);
 ```
-
-Alte Datensätze ohne `owner_id` bleiben ungebunden und werden im neuen Flow nicht mehr ausgeliefert.  
-Wenn alle Bestandsdaten sauber einem User zugeordnet sind, kannst du `owner_id` später per Migration auf `NOT NULL` härten.
