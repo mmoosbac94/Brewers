@@ -152,6 +152,11 @@ context. Persist the final decisions, relevant constraints, affected
 components, edge cases, risks, and verification guidance. Do not persist the
 chronological grilling process, discarded branches, or agent-style reasoning.
 
+When the plan is based on a GitHub issue, include the issue's exact title and
+number near the plan header, preserving the title verbatim. Use a line such as
+`GitHub-Issue: <exact issue title> (#<number>)`; link the title to the issue
+when possible. Do not paraphrase or normalize the title.
+
 The persisted artifact must use only the markdown section structure shown in
 the template below. Do not add extra top-level sections beyond that template.
 
