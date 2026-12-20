@@ -6,6 +6,7 @@ This document is the central index of reusable agent skills in this repository.
 
 | Skill | Scope | Purpose | Typical Triggers | Definition |
 |---|---|---|---|---|
+| `grill-and-plan` | Repository | Stress-test feature and refactor plans against the Android app and backend, then save the outcome | grill a plan, review a feature plan, plan a refactor, existing plan in docs/plans | [grill-and-plan/SKILL.md](grill-and-plan/SKILL.md) |
 | `android-compose-ui` | Android | Compose UI patterns: recomposition, side effects, lists, previews, animations, accessibility, modifier APIs | composable, recomposition, Modifier, LazyColumn, preview, animation, design system | [android/android-compose-ui/SKILL.md](android/android-compose-ui/SKILL.md) |
 | `android-data-layer` | Android | Data sources and repositories, DTO/entity mapping, Ktor client patterns, token handling, offline-first options | repository, data source, mapper, DTO, Room entity, Ktor client, network call | [android/android-data-layer/SKILL.md](android/android-data-layer/SKILL.md) |
 | `android-error-handling` | Android | Typed result and error model with reusable helpers (`Result`, `DataError`, `EmptyResult`, mapping extensions) | error handling, Result wrapper, DataError, onSuccess, onFailure, validation error | [android/android-error-handling/SKILL.md](android/android-error-handling/SKILL.md) |

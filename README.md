@@ -2,6 +2,11 @@
 
 Monorepo mit einer Android-App und einem Spring-Boot-Backend.
 
+Supabase stellt die Authentifizierung und die PostgreSQL-Datenbank bereit. Das
+Backend validiert Supabase-JWTs und greift auf die Datenbank zu. Die Android-App
+nutzt derzeit Beispieldaten und ist noch nicht an Supabase oder das Backend
+angebunden.
+
 ## Repository-Struktur
 
 - `android/` Android-App (Jetpack Compose, Navigation Compose, Hilt)
