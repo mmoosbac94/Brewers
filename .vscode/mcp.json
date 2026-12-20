@@ -1,0 +1,8 @@
+{
+  "servers": {
+    "github-issues": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/x/issues"
+    }
+  }
+}
