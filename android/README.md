@@ -38,6 +38,26 @@ cd android
 ./gradlew :app:connectedDebugAndroidTest
 ```
 
+## Supabase-Konfiguration
+
+Für lokale Builds die folgenden Einträge in `android/local.properties` ergänzen
+(die Datei wird nicht committet):
+
+```properties
+supabase.url=https://<project-ref>.supabase.co
+supabase.publishableKey=<publishable-key>
+```
+
+In CI können stattdessen die Umgebungsvariablen `SUPABASE_URL` und
+`SUPABASE_PUBLISHABLE_KEY` gesetzt werden. Der Schlüssel darf auch der
+öffentliche `anon`-Key sein. Beide Werte werden in `BuildConfig` eingebettet;
+deshalb ausschließlich öffentliche Publishable-/Anon-Keys verwenden und
+niemals einen `service_role`-Key in der Android-App hinterlegen.
+
+Fehlende oder leere Werte verhindern den Build und App-Start nicht. Der
+Supabase-Client meldet beim Anfordern eine `SupabaseConfigurationException`,
+damit der Registrierungsflow dies als Konfigurationsfehler behandeln kann.
+
 ## Hinweise
 
 - Internet-Berechtigung ist im Manifest gesetzt (`android.permission.INTERNET`).
