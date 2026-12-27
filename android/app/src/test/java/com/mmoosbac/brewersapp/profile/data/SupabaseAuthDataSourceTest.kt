@@ -8,6 +8,8 @@ import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.auth.MemoryCodeVerifierCache
 import io.github.jan.supabase.auth.MemorySessionManager
+import io.github.jan.supabase.auth.auth
+import io.github.jan.supabase.auth.status.SessionSource
 import io.github.jan.supabase.createSupabaseClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.MockRequestHandleScope
@@ -66,6 +68,25 @@ class SupabaseAuthDataSourceTest {
     }
 
     @Test
+    fun `unrelated session refresh during signup still requires email confirmation`() = runBlocking {
+        lateinit var client: SupabaseClient
+        var requests = 0
+        withClient({
+            if (requests++ == 0) {
+                jsonResponse(SESSION)
+            } else {
+                val session = client.auth.currentSessionOrNull()!!
+                client.auth.importSession(session, autoRefresh = false, source = SessionSource.Refresh(session))
+                jsonResponse(USER)
+            }
+        }) { source ->
+            client = this
+            assertEquals(SignUpResult.Registered, source.signUp("new@example.com", "password"))
+            assertEquals(SignUpResult.EmailConfirmationRequired, source.signUp("new@example.com", "password"))
+        }
+    }
+
+    @Test
     fun `malformed session response is not treated as registration success`() = runBlocking {
         withClient({ jsonResponse("""{"access_token":"token"}""") }) { source ->
             assertEquals(SignUpResult.Failure(SignUpError.UNKNOWN), source.signUp("new@example.com", "password"))
@@ -108,7 +129,7 @@ class SupabaseAuthDataSourceTest {
 
     private suspend fun withClient(
         handler: suspend MockRequestHandleScope.(HttpRequestData) -> io.ktor.client.request.HttpResponseData,
-        test: suspend (SupabaseAuthDataSource) -> Unit
+        test: suspend SupabaseClient.(SupabaseAuthDataSource) -> Unit
     ) {
         val client: SupabaseClient = createSupabaseClient("https://example.supabase.co", "public-key") {
             httpEngine = MockEngine(handler)
@@ -122,7 +143,7 @@ class SupabaseAuthDataSourceTest {
             }
         }
         try {
-            test(SupabaseAuthDataSource(Lazy { client }))
+            client.test(SupabaseAuthDataSource(Lazy { client }))
         } finally {
             client.close()
         }

@@ -11,7 +11,6 @@ import io.github.jan.supabase.auth.exception.AuthErrorCode
 import io.github.jan.supabase.auth.exception.AuthRestException
 import io.github.jan.supabase.auth.providers.builtin.Email
 import io.github.jan.supabase.auth.status.SessionSource
-import io.github.jan.supabase.auth.status.SessionStatus
 import io.github.jan.supabase.exceptions.RestException
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import java.io.IOException
@@ -31,24 +30,23 @@ class SupabaseAuthDataSource @Inject constructor(
 
     override suspend fun signUp(email: String, password: String): SignUpResult = signUpMutex.withLock {
         try {
-            val auth = client.get().auth
+            val supabaseClient = client.get()
+            val auth = supabaseClient.auth
             auth.awaitInitialization()
-            val previousStatus = auth.sessionStatus.value
-            val user = auth.signUpWith(Email) {
+            var sessionImported = false
+            val user = Email.signUp(supabaseClient, onSuccess = { session ->
+                auth.importSession(session, source = SessionSource.SignUp(Email))
+                sessionImported = true
+            }) {
                 this.email = email
                 this.password = password
             }
             coroutineContext.ensureActive()
 
-            val currentStatus = auth.sessionStatus.value
-            // SDK 3.2.2 returns a user for both response types; an older session is not signup success.
             when {
                 user == null -> SignUpResult.Failure(SignUpError.UNKNOWN)
-                currentStatus === previousStatus -> SignUpResult.EmailConfirmationRequired
-                currentStatus is SessionStatus.Authenticated &&
-                    currentStatus.source == SessionSource.SignUp(Email) &&
-                    currentStatus.session.user?.id == user.id -> SignUpResult.Registered
-                else -> SignUpResult.Failure(SignUpError.UNKNOWN)
+                sessionImported -> SignUpResult.Registered
+                else -> SignUpResult.EmailConfirmationRequired
             }
         } catch (exception: CancellationException) {
             throw exception
