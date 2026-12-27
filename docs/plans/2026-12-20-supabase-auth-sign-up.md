@@ -65,9 +65,9 @@ Repository ist nicht erforderlich.
 - Der Fehlervertrag deckt mindestens fehlende Konfiguration, ungültige E-Mail,
   abgelehntes Passwort, Anbieterfehler, Netzwerkfehler und unbekannte Fehler ab.
   SDK-Ausnahmen werden in der Data Source in diese Fälle übersetzt.
-- Die Bestätigungspflicht wird anhand des Supabase-Signup-Ergebnisses abgebildet:
-  mit aktivierter E-Mail-Bestätigung liefert das SDK einen User ohne Anmeldung;
-  ohne Bestätigung liefert es keinen User und erstellt eine Session.
+- Die Bestätigungspflicht wird anhand des Supabase-Signup-Ergebnisses und der
+  neu entstandenen Session abgebildet: Das eingesetzte SDK 3.2.2 kann in beiden
+  Fällen einen User zurückgeben; nur ohne Bestätigung entsteht eine Session.
 - Username und Profilmetadaten werden nicht an Supabase übermittelt.
 - Gibt Supabase bei aktivierter Anti-Enumeration eine neutrale Antwort oder
   einen obfuskierten User zurück, zeigt die App nur die entsprechende neutrale
