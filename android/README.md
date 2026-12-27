@@ -27,7 +27,7 @@ Die App verwendet aktuell eine Single-Module-Struktur (`:app`).
 	- Profil
 - Beer-Liste wird aktuell in `BeerListViewModel` aus statischen Beispieldaten geladen
 - Profil- und Sign-up-Flows sind UI-seitig vorhanden
-- In `SignUpViewModel` ist die eigentliche Registrierungslogik aktuell noch als `TODO` markiert
+- Die Registrierung mit E-Mail und Passwort verwendet Supabase Auth direkt
 
 ## Bauen und Testen
 
