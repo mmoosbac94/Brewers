@@ -4,8 +4,8 @@ Monorepo mit einer Android-App und einem Spring-Boot-Backend.
 
 Supabase stellt die Authentifizierung und die PostgreSQL-Datenbank bereit. Das
 Backend validiert Supabase-JWTs und greift auf die Datenbank zu. Die Android-App
-nutzt derzeit Beispieldaten und ist noch nicht an Supabase oder das Backend
-angebunden.
+nutzt für Bierdaten derzeit Beispieldaten und ist noch nicht an das Backend
+angebunden. Die Registrierung erfolgt direkt über Supabase Auth.
 
 ## Repository-Struktur
 
@@ -20,7 +20,7 @@ angebunden.
 - Kotlin + Jetpack Compose UI
 - Typisierte Navigation über `@Serializable` Routen in `MainActivity`
 - `BeerListViewModel` lädt aktuell eine feste Liste von Beispiel-Bieren (in-memory)
-- Sign-up enthält aktuell eine TODO-Stelle für Registrierungslogik
+- Sign-up ist mit Supabase Auth für E-Mail und Passwort verbunden
 
 ### Backend
 

@@ -7,16 +7,18 @@ GitHub-Issue: [\[1\] \[Android/Auth\] Connect Sign Up screen to Supabase Auth](h
 ## Ziel
 
 Der bestehende Android-Sign-up-Flow erstellt ein Konto mit E-Mail und Passwort
-über Supabase Auth. Die App zeigt abhängig von der Supabase-Einstellung eine
-Erfolgs- oder E-Mail-Bestätigungsmeldung. Spring Boot, Login und die Verwaltung
-der entstehenden Session bleiben außerhalb dieses Tickets.
+über Supabase Auth. Die E-Mail-Bestätigung ist in allen verwendeten
+Supabase-Projekten verpflichtend; die App zeigt eine neutrale
+Bestätigungsmeldung. Spring Boot, Login und Session-Verwaltung bleiben außerhalb
+dieses Tickets.
 
 ## Akzeptanzkriterien
 
 - Gültige neue Zugangsdaten erstellen einen User in Supabase Auth.
-- Bei aktivierter E-Mail-Bestätigung informiert die App darüber, dass die
-  Bestätigungsmail geprüft werden muss. Bei deaktivierter Bestätigung zeigt sie
-  den normalen Registrierungserfolg.
+- Die E-Mail-Bestätigung ist in Supabase aktiviert. Die App informiert neutral
+  darüber, dass gegebenenfalls eine Bestätigungsmail geprüft werden muss.
+- Eine deaktivierte E-Mail-Bestätigung ist eine Fehlkonfiguration und ein
+  Blocker für die Abnahme, kein unterstützter Produktionsweg.
 - Leere oder ungültige Eingaben sowie Auth- und Netzwerkfehler sind sichtbar;
   Fehler führen nicht zum Erfolgsbildschirm.
 - Duplikat-Adressen werden entsprechend der tatsächlichen Supabase-Antwort
@@ -60,14 +62,16 @@ Repository ist nicht erforderlich.
   asynchronen Signup mit E-Mail und Passwort.
 - `SupabaseAuthDataSource` implementiert den Aufruf von
   `supabase.auth.signUpWith(Email)` und wird per Hilt gebunden.
-- Ein feature-lokaler typisierter Ergebnistyp unterscheidet Registrierung ohne
-  Bestätigung, erforderliche E-Mail-Bestätigung und Fehler.
+- Der bestehende feature-lokale Ergebnistyp unterscheidet weiterhin eine
+  Registrierung ohne Bestätigung, erforderliche E-Mail-Bestätigung und Fehler.
+  Die erste Variante bildet eine abweichende Serverkonfiguration ab und macht
+  sie nicht zu einem unterstützten Produktionsweg.
 - Der Fehlervertrag deckt mindestens fehlende Konfiguration, ungültige E-Mail,
   abgelehntes Passwort, Anbieterfehler, Netzwerkfehler und unbekannte Fehler ab.
   SDK-Ausnahmen werden in der Data Source in diese Fälle übersetzt.
-- Die Bestätigungspflicht wird anhand des Supabase-Signup-Ergebnisses abgebildet:
-  mit aktivierter E-Mail-Bestätigung liefert das SDK einen User ohne Anmeldung;
-  ohne Bestätigung liefert es keinen User und erstellt eine Session.
+- Die Bestätigungspflicht wird anhand des Supabase-Signup-Ergebnisses und der
+  neu entstandenen Session abgebildet: Das eingesetzte SDK 3.2.2 kann in beiden
+  Fällen einen User zurückgeben; nur ohne Bestätigung entsteht eine Session.
 - Username und Profilmetadaten werden nicht an Supabase übermittelt.
 - Gibt Supabase bei aktivierter Anti-Enumeration eine neutrale Antwort oder
   einen obfuskierten User zurück, zeigt die App nur die entsprechende neutrale
@@ -121,8 +125,8 @@ Testkonfiguration als Nachweis für eine erfolgreiche Registrierung gilt.
   Ergebnisvarianten, sichtbare Fehler und den Schutz vor Doppelsubmit testen.
 - Für die manuelle Abnahme eine neue E-Mail registrieren und den User in
   Supabase Auth nachweisen.
-- Mit aktivierter und deaktivierter E-Mail-Bestätigung den jeweils erwarteten
-  Ergebnistext kontrollieren.
+- Die aktivierte E-Mail-Bestätigung und den neutralen Ergebnistext kontrollieren.
+  Ein Live-Test mit deaktivierter Bestätigung ist nicht erforderlich.
 - Denselben Account erneut verwenden und die tatsächliche, gegebenenfalls
   neutrale Supabase-Duplikatantwort prüfen.
 - Ungültige/leere Eingaben sowie fehlende Konfiguration oder Netzwerkfehler
@@ -138,17 +142,17 @@ behaupten.
 
 ## Noch zu beachten
 
-- Eine Supabase-Instanz ist vorhanden, aber das Android-Projekt ist noch nicht
-  angebunden. Vor der Live-Abnahme müssen E-Mail/Passwort-Registrierung,
-  Projekt-URL und öffentlicher Key lokal oder in CI konfiguriert und geprüft
-  werden. Falls eine dieser Voraussetzungen fehlt, bleibt die Live-Abnahme
-  blockiert.
+- Vor der Live-Abnahme müssen E-Mail/Passwort-Registrierung und verpflichtende
+  E-Mail-Bestätigung aktiviert sowie Projekt-URL und öffentlicher Key lokal
+  oder in CI konfiguriert sein. Falls eine dieser Voraussetzungen fehlt, bleibt
+  die Live-Abnahme blockiert.
 - Supabase kann bei aktivierter Anti-Enumeration für bereits registrierte
   Adressen eine neutrale Antwort liefern. Die App kann in diesem Fall kein
   konkretes Duplikat feststellen und darf dies auch nicht behaupten.
-- Bei deaktivierter E-Mail-Bestätigung erzeugt Supabase beim Signup eine
-  Session. Dieses Ticket lässt sie unberührt; ihre Verwendung gehört zum
-  Login-/Session-Ticket #3.
+- Die App erzwingt die Bestätigung nicht selbst: Bei deaktivierter
+  E-Mail-Bestätigung erzeugt Supabase weiterhin eine Session und die App
+  zeigt den Registrierungserfolg. Deshalb muss die Einstellung für jedes
+  verwendete Supabase-Projekt überprüft und aktiviert bleiben.
 - Das Projekt besitzt derzeit kein gemeinsames `Result`-/`UiText`-Fehlermodell.
   Für dieses Ticket genügt ein feature-lokaler typisierter Vertrag; ein
   app-weites Fehlerframework wäre nicht erforderlich.
@@ -156,8 +160,9 @@ behaupten.
 ### Finale Constraint-Liste mit Coverage-Status
 
 - [covered] Konto mit E-Mail und Passwort über Supabase Auth erstellen.
-- [covered] Erfolg oder erforderliche E-Mail-Bestätigung passend zur
-  Supabase-Konfiguration anzeigen.
+- [covered] Bei aktivierter E-Mail-Bestätigung eine neutrale Meldung anzeigen.
+- [operational] E-Mail-Bestätigung in allen verwendeten Supabase-Projekten
+  aktiviert halten; die App erzwingt diese Einstellung nicht.
 - [covered] Duplikat-, Validierungs-, Konfigurations- und Netzwerkfehler
   sichtbar machen und falsche Erfolgsnavigation verhindern.
 - [covered] Registrierung direkt mit Supabase durchführen; Spring Boot ist

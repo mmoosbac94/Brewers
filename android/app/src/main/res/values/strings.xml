@@ -1,3 +1,26 @@
 <resources>
     <string name="app_name">Brewers App</string>
+    <string name="signup_title">Konto erstellen</string>
+    <string name="signup_email">E-Mail</string>
+    <string name="signup_password">Passwort</string>
+    <string name="signup_confirm_password">Passwort bestätigen</string>
+    <string name="signup_show_password">Passwort anzeigen</string>
+    <string name="signup_hide_password">Passwort verbergen</string>
+    <string name="signup_submit">Registrieren</string>
+    <string name="signup_email_required">Bitte gib deine E-Mail-Adresse ein.</string>
+    <string name="signup_email_invalid">Bitte gib eine gültige E-Mail-Adresse ein.</string>
+    <string name="signup_password_required">Bitte gib ein Passwort ein.</string>
+    <string name="signup_confirm_password_required">Bitte bestätige dein Passwort.</string>
+    <string name="signup_passwords_mismatch">Die Passwörter stimmen nicht überein.</string>
+    <string name="signup_error_configuration">Die Registrierung ist derzeit nicht konfiguriert.</string>
+    <string name="signup_error_password_rejected">Das Passwort erfüllt die Anforderungen nicht. Bitte wähle ein anderes Passwort.</string>
+    <string name="signup_error_email_exists">Für diese E-Mail-Adresse besteht bereits ein Konto.</string>
+    <string name="signup_error_provider">Die Registrierung konnte nicht durchgeführt werden. Bitte versuche es später erneut.</string>
+    <string name="signup_error_network">Die Verbindung ist fehlgeschlagen. Bitte prüfe deine Internetverbindung.</string>
+    <string name="signup_error_unknown">Bei der Registrierung ist ein unerwarteter Fehler aufgetreten. Bitte versuche es erneut.</string>
+    <string name="signup_success_title">Registrierung erfolgreich</string>
+    <string name="signup_success_message">Dein Konto wurde erfolgreich erstellt.</string>
+    <string name="signup_confirmation_title">E-Mail-Adresse bestätigen</string>
+    <string name="signup_confirmation_message">Falls für diese Adresse eine Registrierung möglich ist, erhältst du eine Bestätigungs-E-Mail. Bitte prüfe auch deinen Spam-Ordner.</string>
+    <string name="signup_return_to_profile">Zurück zum Profil</string>
 </resources>

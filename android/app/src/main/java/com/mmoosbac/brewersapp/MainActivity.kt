@@ -43,6 +43,7 @@ import com.mmoosbac.brewersapp.calculation.presentation.screens.CalculationDetai
 import com.mmoosbac.brewersapp.calculation.presentation.screens.CalculationGridContent
 import com.mmoosbac.brewersapp.calculation.presentation.screens.components.SimpleTopBar
 import com.mmoosbac.brewersapp.profile.presentation.screens.LoggedInRoot
+import com.mmoosbac.brewersapp.profile.presentation.events.RegistrationOutcome
 import com.mmoosbac.brewersapp.profile.presentation.screens.ProfileRoot
 import com.mmoosbac.brewersapp.profile.presentation.screens.RegistrationSuccessScreen
 import com.mmoosbac.brewersapp.profile.presentation.screens.SignUpRoot
@@ -75,7 +76,7 @@ object ProfileGraph
 object SignUpRoute
 
 @Serializable
-object RegistrationSuccessRoute
+data class RegistrationSuccessRoute(val outcome: RegistrationOutcome)
 
 @Serializable
 object LoggedInRoute
@@ -214,16 +215,17 @@ class MainActivity : ComponentActivity() {
                             }
                             composable<SignUpRoute> {
                                 SignUpRoot(
-                                    onNavigateToRegistrationSuccess = {
-                                        navController.navigate(RegistrationSuccessRoute) {
+                                    onNavigateToRegistrationSuccess = { outcome ->
+                                        navController.navigate(RegistrationSuccessRoute(outcome)) {
                                             popUpTo(SignUpRoute) { inclusive = true }
                                         }
                                     }
                                 )
                             }
-                            composable<RegistrationSuccessRoute> {
+                            composable<RegistrationSuccessRoute> { backStackEntry ->
                                 RegistrationSuccessScreen(
-                                    onLoginClick = {
+                                    outcome = backStackEntry.toRoute<RegistrationSuccessRoute>().outcome,
+                                    onProfileClick = {
                                         navController.navigate(ProfileRoute) {
                                             popUpTo(ProfileGraph) { inclusive = false }
                                         }
