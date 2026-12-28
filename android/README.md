@@ -15,7 +15,7 @@ Die App verwendet aktuell eine Single-Module-Struktur (`:app`).
 ## Build-Konfiguration (aktuell)
 
 - `compileSdk`: 35
-- `minSdk`: 24
+- `minSdk`: 26
 - `targetSdk`: 35
 - Java/Kotlin Toolchain: Java 17
 
