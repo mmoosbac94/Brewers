@@ -63,8 +63,10 @@ SharedPreferences der App und stellt sie beim nächsten Start wieder her. Diese
 Speicherung ist nicht zusätzlich verschlüsselt. Die betreffende
 SharedPreferences-Datei ist von Cloud-Backups und Geräteübertragungen
 ausgeschlossen; das gilt auch für andere künftig dort gespeicherte Einstellungen.
-Der Auth-Vertrag gibt abgelaufene Tokens nicht als gültig aus. Die sichtbaren
-Anmelde- und Abmeldefunktionen sind damit noch nicht implementiert.
+Der Auth-Vertrag gibt abgelaufene Tokens nicht als gültig aus. Die Anmeldung
+erfolgt im Profil mit E-Mail und Passwort; bei einem vorübergehenden
+Refresh-Fehler versucht das SDK die Erneuerung automatisch erneut. Die sichtbare
+Abmeldefunktion wird im nächsten Schritt ergänzt.
 
 ## Hinweise
 
