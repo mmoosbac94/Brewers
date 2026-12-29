@@ -8,6 +8,7 @@ import dagger.hilt.components.SingletonComponent
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.createSupabaseClient
+import io.github.jan.supabase.logging.LogLevel
 import javax.inject.Singleton
 
 @Module
@@ -23,6 +24,7 @@ object SupabaseModule {
             ?: throw SupabaseConfigurationException("SUPABASE_PUBLISHABLE_KEY")
 
         return createSupabaseClient(url, publishableKey) {
+            defaultLogLevel = LogLevel.NONE
             install(Auth)
         }
     }

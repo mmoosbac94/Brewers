@@ -42,7 +42,6 @@ import com.mmoosbac.brewersapp.calculation.domain.models.CalculationType
 import com.mmoosbac.brewersapp.calculation.presentation.screens.CalculationDetailContent
 import com.mmoosbac.brewersapp.calculation.presentation.screens.CalculationGridContent
 import com.mmoosbac.brewersapp.calculation.presentation.screens.components.SimpleTopBar
-import com.mmoosbac.brewersapp.profile.presentation.screens.LoggedInRoot
 import com.mmoosbac.brewersapp.profile.presentation.events.RegistrationOutcome
 import com.mmoosbac.brewersapp.profile.presentation.screens.ProfileRoot
 import com.mmoosbac.brewersapp.profile.presentation.screens.RegistrationSuccessScreen
@@ -200,18 +199,11 @@ class MainActivity : ComponentActivity() {
                         navigation<ProfileGraph>(startDestination = ProfileRoute) {
                             composable<ProfileRoute> {
                                 ProfileRoot(
-                                    onNavigateToSignUp = { navController.navigate(SignUpRoute) },
-                                    onNavigateToLoggedIn = { navController.navigate(LoggedInRoute) }
+                                    onNavigateToSignUp = { navController.navigate(SignUpRoute) }
                                 )
                             }
                             composable<LoggedInRoute> {
-                                LoggedInRoot(
-                                    onNavigateToLogin = {
-                                        navController.navigate(ProfileRoute) {
-                                            popUpTo(ProfileGraph) { inclusive = false }
-                                        }
-                                    }
-                                )
+                                ProfileRoot(onNavigateToSignUp = { navController.navigate(SignUpRoute) })
                             }
                             composable<SignUpRoute> {
                                 SignUpRoot(

@@ -1,5 +1,21 @@
 <resources>
     <string name="app_name">Brewers App</string>
+    <string name="signin_submit">Anmelden</string>
+    <string name="signin_register">Noch kein Konto? Registrieren</string>
+    <string name="signin_error_configuration">Die Anmeldung ist derzeit nicht konfiguriert.</string>
+    <string name="signin_error_credentials">E-Mail-Adresse oder Passwort ist falsch.</string>
+    <string name="signin_error_unconfirmed">Bitte bestätige zuerst deine E-Mail-Adresse.</string>
+    <string name="signin_error_session">Die Anmeldung konnte nicht überprüft werden. Bitte versuche es erneut.</string>
+    <string name="signin_error_provider">Die Anmeldung konnte nicht durchgeführt werden. Bitte versuche es später erneut.</string>
+    <string name="signin_error_unknown">Bei der Anmeldung ist ein unerwarteter Fehler aufgetreten. Bitte versuche es erneut.</string>
+    <string name="signin_checking">Anmeldestatus wird überprüft …</string>
+    <string name="signin_refresh_failed">Die Sitzung konnte nicht erneuert werden. Die App versucht es automatisch erneut.</string>
+    <string name="signin_retry">Erneut prüfen</string>
+    <string name="signin_signed_in">Du bist angemeldet.</string>
+    <string name="logout_submit">Abmelden</string>
+    <string name="logout_error_configuration">Die Abmeldung ist derzeit nicht konfiguriert.</string>
+    <string name="logout_error_session">Die Sitzung konnte nicht überprüft werden. Bitte versuche es erneut.</string>
+    <string name="logout_error_generic">Die Abmeldung ist fehlgeschlagen. Bitte versuche es erneut.</string>
     <string name="signup_title">Konto erstellen</string>
     <string name="signup_email">E-Mail</string>
     <string name="signup_password">Passwort</string>
