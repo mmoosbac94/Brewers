@@ -44,6 +44,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -239,6 +240,26 @@ class SupabaseSessionTest {
             assertEquals(AuthResult.Failure(AuthError.NETWORK), source.signOut())
             assertEquals(AuthResult.Failure(AuthError.NETWORK), source.signIn("user@example.com", "password"))
             assertEquals("test-refresh-token", storage.loadSession()?.refreshToken)
+        } finally {
+            client.close()
+        }
+    }
+
+    @Test
+    fun `rejected refresh clears stored session and makes token unavailable`() = runBlocking {
+        val storage = MemorySessionManager()
+        storage.saveSession(session(expiresIn = -1))
+        val client = client(storage = storage, persist = true, autoRefresh = true) {
+            jsonResponse(
+                """{"error_code":"refresh_token_not_found","msg":"Invalid refresh token"}""",
+                HttpStatusCode.BadRequest
+            )
+        }
+        try {
+            val source = SupabaseAuthDataSource(Lazy { client })
+            assertEquals(AuthSessionStatus.SignedOut, initializedStatus(source))
+            assertEquals(AccessTokenResult.Unavailable(AuthSessionStatus.SignedOut), source.currentAccessToken())
+            assertNull(storage.loadSession())
         } finally {
             client.close()
         }
