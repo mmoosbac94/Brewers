@@ -58,6 +58,14 @@ Fehlende oder leere Werte verhindern den Build und App-Start nicht. Der
 Supabase-Client meldet beim Anfordern eine `SupabaseConfigurationException`,
 damit der Registrierungsflow dies als Konfigurationsfehler behandeln kann.
 
+Das Supabase-SDK speichert die Session standardmäßig in den privaten
+SharedPreferences der App und stellt sie beim nächsten Start wieder her. Diese
+Speicherung ist nicht zusätzlich verschlüsselt. Die betreffende
+SharedPreferences-Datei ist von Cloud-Backups und Geräteübertragungen
+ausgeschlossen; das gilt auch für andere künftig dort gespeicherte Einstellungen.
+Der Auth-Vertrag gibt abgelaufene Tokens nicht als gültig aus. Die sichtbaren
+Anmelde- und Abmeldefunktionen sind damit noch nicht implementiert.
+
 ## Hinweise
 
 - Internet-Berechtigung ist im Manifest gesetzt (`android.permission.INTERNET`).

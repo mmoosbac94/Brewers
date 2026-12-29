@@ -1,7 +1,10 @@
 package com.mmoosbac.brewersapp.profile.presentation.viewmodels
 
 import com.mmoosbac.brewersapp.R
+import com.mmoosbac.brewersapp.profile.domain.AccessTokenResult
 import com.mmoosbac.brewersapp.profile.domain.AuthDataSource
+import com.mmoosbac.brewersapp.profile.domain.AuthResult
+import com.mmoosbac.brewersapp.profile.domain.AuthSessionStatus
 import com.mmoosbac.brewersapp.profile.domain.SignUpError
 import com.mmoosbac.brewersapp.profile.domain.SignUpResult
 import com.mmoosbac.brewersapp.profile.domain.usecase.ValidatePasswordsMatchUseCase
@@ -14,6 +17,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
@@ -173,6 +177,7 @@ class SignUpViewModelTest {
     }
 
     private class FakeAuthDataSource : AuthDataSource {
+        override val sessionStatus = flowOf(AuthSessionStatus.SignedOut)
         var calls = 0
         var email: String? = null
         var password: String? = null
@@ -184,5 +189,9 @@ class SignUpViewModelTest {
             this.password = password
             return result.await()
         }
+
+        override suspend fun signIn(email: String, password: String): AuthResult = error("Not used")
+        override suspend fun signOut(): AuthResult = error("Not used")
+        override fun currentAccessToken(): AccessTokenResult = error("Not used")
     }
 }
