@@ -39,9 +39,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mmoosbac.brewersapp.R
 import com.mmoosbac.brewersapp.profile.domain.AuthError
 import com.mmoosbac.brewersapp.profile.domain.AuthSessionStatus
+import com.mmoosbac.brewersapp.profile.presentation.actions.LoggedInAction
 import com.mmoosbac.brewersapp.profile.presentation.actions.ProfileAction
 import com.mmoosbac.brewersapp.profile.presentation.events.ProfileEvent
 import com.mmoosbac.brewersapp.profile.presentation.states.ProfileState
+import com.mmoosbac.brewersapp.profile.presentation.states.LoggedInState
+import com.mmoosbac.brewersapp.profile.presentation.viewmodels.LoggedInViewModel
 import com.mmoosbac.brewersapp.profile.presentation.viewmodels.ProfileViewModel
 import com.mmoosbac.brewersapp.ui.theme.BrewersAppTheme
 import com.mmoosbac.brewersapp.ui.util.ObserveAsEvents
@@ -49,9 +52,11 @@ import com.mmoosbac.brewersapp.ui.util.ObserveAsEvents
 @Composable
 fun ProfileRoot(
     onNavigateToSignUp: () -> Unit,
-    viewModel: ProfileViewModel = hiltViewModel()
+    viewModel: ProfileViewModel = hiltViewModel(),
+    loggedInViewModel: LoggedInViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val loggedInState by loggedInViewModel.state.collectAsStateWithLifecycle()
 
     ObserveAsEvents(viewModel.events) { event ->
         when (event) {
@@ -59,14 +64,21 @@ fun ProfileRoot(
         }
     }
 
-    ProfileScreen(state = state, onAction = viewModel::onAction)
+    ProfileScreen(
+        state = state,
+        onAction = viewModel::onAction,
+        loggedInState = loggedInState,
+        onLoggedInAction = loggedInViewModel::onAction
+    )
 }
 
 @Composable
 fun ProfileScreen(
     state: ProfileState,
     onAction: (ProfileAction) -> Unit,
-    modifier: Modifier = Modifier
+    loggedInState: LoggedInState,
+    onLoggedInAction: (LoggedInAction) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     when (val status = state.sessionStatus) {
         AuthSessionStatus.SignedOut -> SignInForm(state, onAction, modifier)
@@ -79,19 +91,12 @@ fun ProfileScreen(
             Spacer(modifier = Modifier.height(16.dp))
             Text(stringResource(R.string.signin_checking))
         }
-        is AuthSessionStatus.SignedIn -> Column(
-            modifier = modifier.fillMaxSize().padding(24.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(stringResource(R.string.signin_signed_in), style = MaterialTheme.typography.headlineSmall)
-            status.email?.let {
-                Spacer(modifier = Modifier.height(16.dp))
-                Text(it)
-            }
-            Spacer(modifier = Modifier.height(24.dp))
-            Text(stringResource(R.string.signin_logout_pending))
-        }
+        is AuthSessionStatus.SignedIn -> LoggedInScreen(
+            email = status.email,
+            state = loggedInState,
+            onAction = onLoggedInAction,
+            modifier = modifier
+        )
         is AuthSessionStatus.RefreshFailed, is AuthSessionStatus.Failure -> {
             val error = when (status) {
                 is AuthSessionStatus.RefreshFailed -> status.error
@@ -203,7 +208,9 @@ private fun ProfileScreenPreview() {
     BrewersAppTheme {
         ProfileScreen(
             state = ProfileState(sessionStatus = AuthSessionStatus.SignedOut, email = "max@example.com"),
-            onAction = {}
+            onAction = {},
+            loggedInState = LoggedInState(),
+            onLoggedInAction = {}
         )
     }
 }

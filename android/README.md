@@ -65,8 +65,9 @@ SharedPreferences-Datei ist von Cloud-Backups und Geräteübertragungen
 ausgeschlossen; das gilt auch für andere künftig dort gespeicherte Einstellungen.
 Der Auth-Vertrag gibt abgelaufene Tokens nicht als gültig aus. Die Anmeldung
 erfolgt im Profil mit E-Mail und Passwort; bei einem vorübergehenden
-Refresh-Fehler versucht das SDK die Erneuerung automatisch erneut. Die sichtbare
-Abmeldefunktion wird im nächsten Schritt ergänzt.
+Refresh-Fehler versucht das SDK die Erneuerung automatisch erneut. Die
+Abmeldung beendet die aktuelle Geräte-Session. Bei einem vorübergehenden Fehler
+bleibt die Anmeldung bestehen und die Abmeldung kann erneut versucht werden.
 
 ## Hinweise
 

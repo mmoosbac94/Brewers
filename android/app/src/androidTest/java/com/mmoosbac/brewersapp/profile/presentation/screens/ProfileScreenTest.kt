@@ -8,9 +8,12 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import com.mmoosbac.brewersapp.R
 import com.mmoosbac.brewersapp.profile.domain.AuthError
 import com.mmoosbac.brewersapp.profile.domain.AuthSessionStatus
+import com.mmoosbac.brewersapp.profile.presentation.actions.LoggedInAction
 import com.mmoosbac.brewersapp.profile.presentation.actions.ProfileAction
+import com.mmoosbac.brewersapp.profile.presentation.states.LoggedInState
 import com.mmoosbac.brewersapp.profile.presentation.states.ProfileState
 import com.mmoosbac.brewersapp.ui.theme.BrewersAppTheme
 import org.junit.Assert.assertEquals
@@ -25,7 +28,9 @@ class ProfileScreenTest {
     fun profileTracksSessionWithoutShowingStaleAuthenticatedContent() {
         var state by mutableStateOf(ProfileState())
         composeRule.setContent {
-            BrewersAppTheme { ProfileScreen(state = state, onAction = {}) }
+            BrewersAppTheme {
+                ProfileScreen(state = state, onAction = {}, loggedInState = LoggedInState(), onLoggedInAction = {})
+            }
         }
 
         composeRule.onNodeWithText("Anmeldestatus wird überprüft …").assertIsDisplayed()
@@ -49,7 +54,9 @@ class ProfileScreenTest {
             BrewersAppTheme {
                 ProfileScreen(
                     state = ProfileState(sessionStatus = AuthSessionStatus.RefreshFailed(AuthError.NETWORK)),
-                    onAction = { action = it }
+                    onAction = { action = it },
+                    loggedInState = LoggedInState(),
+                    onLoggedInAction = {}
                 )
             }
         }
@@ -66,13 +73,45 @@ class ProfileScreenTest {
             BrewersAppTheme {
                 ProfileScreen(
                     state = ProfileState(sessionStatus = AuthSessionStatus.SignedOut, isLoading = true),
-                    onAction = {}
+                    onAction = {},
+                    loggedInState = LoggedInState(),
+                    onLoggedInAction = {}
                 )
             }
+
         }
 
         composeRule.onNodeWithText("Noch kein Konto? Registrieren").assertIsNotEnabled()
         composeRule.onNodeWithText("E-Mail").assertIsNotEnabled()
         composeRule.onNodeWithText("Passwort").assertIsNotEnabled()
+    }
+
+    @Test
+    fun signedInProfileForwardsLogoutAndShowsFailures() {
+        var action: LoggedInAction? = null
+        var logoutState by mutableStateOf(LoggedInState())
+        composeRule.setContent {
+            BrewersAppTheme {
+                ProfileScreen(
+                    state = ProfileState(sessionStatus = AuthSessionStatus.SignedIn("user@example.com")),
+                    onAction = {},
+                    loggedInState = logoutState,
+                    onLoggedInAction = { action = it }
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("user@example.com").assertIsDisplayed()
+        composeRule.onNodeWithText("Abmelden").performClick()
+        composeRule.runOnIdle {
+            assertEquals(LoggedInAction.OnLogoutClick, action)
+            logoutState = LoggedInState(isLoading = true)
+        }
+        composeRule.onNodeWithText("Abmelden").assertIsNotEnabled()
+        composeRule.runOnIdle {
+            logoutState = LoggedInState(logoutError = R.string.logout_error_generic)
+        }
+        composeRule.onNodeWithText("Die Abmeldung ist fehlgeschlagen. Bitte versuche es erneut.").assertIsDisplayed()
+        composeRule.onNodeWithText("Abmelden").assertIsDisplayed()
     }
 }
